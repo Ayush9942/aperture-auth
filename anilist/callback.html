@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Returning to Aperture…</title>
+    <style>
+      body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #090a0e; color: #f3f4f6; display: grid; place-items: center; min-height: 100vh; }
+      .card { text-align: center; padding: 32px; max-width: 420px; border: 1px solid rgba(255,255,255,0.14); border-radius: 22px; background: #12131a; margin: 16px; }
+      h1 { margin: 0 0 10px; font-size: 20px; }
+      p { margin: 0 0 20px; color: #9ca3af; font-size: 14px; line-height: 1.5; }
+      a { display: inline-block; padding: 12px 24px; border-radius: 999px; background: #fff; color: #000; text-decoration: none; font-weight: 600; font-size: 14px; }
+      button { display: inline-block; margin-top: 10px; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: transparent; color: #d1d5db; font-weight: 500; font-size: 13px; cursor: pointer; }
+      .hint { margin-top: 14px; font-size: 12px; color: #6b7280; }
+      .hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Returning to Aperture…</h1>
+      <p id="status">Sign-in succeeded. If Aperture didn't open automatically, tap the button below.</p>
+      <div><a id="open-app" href="aperture://anilist/callback">Open Aperture</a></div>
+      <button id="copy-token" class="hidden" type="button">Copy Access Token</button>
+      <p id="hint" class="hint hidden"></p>
+    </div>
+    <script>
+      (function () {
+        var qs = window.location.search || "";
+        var hash = window.location.hash || "";
+        var target = "aperture://anilist/callback" + qs + hash;
+        var link = document.getElementById("open-app");
+        if (link) link.href = target;
+
+        var params = new URLSearchParams(hash.replace(/^#/, ""));
+        var token = params.get("access_token") || new URLSearchParams(qs).get("access_token") || "";
+        var copyBtn = document.getElementById("copy-token");
+        var hint = document.getElementById("hint");
+        if (token && copyBtn) {
+          copyBtn.classList.remove("hidden");
+          copyBtn.addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(token).then(function () {
+                if (hint) {
+                  hint.textContent = "Token copied. Paste it inside Aperture → Settings → AniList.";
+                  hint.classList.remove("hidden");
+                }
+              });
+            }
+          });
+        }
+
+        if (qs || hash) {
+          window.location.replace(target);
+        } else {
+          var status = document.getElementById("status");
+          if (status) {
+            status.textContent = "No authorization response found. Please start AniList sign-in from inside Aperture.";
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
